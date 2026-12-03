@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.mysql.deployment.name }}
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
+spec:
+  replicas: {{ .Values.mysql.deployment.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.mysql.appLabel }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.mysql.appLabel }}
+    spec:
+      containers:
+      - name: {{ .Values.mysql.container.name }}
+        image: "{{ .Values.mysql.image.repository }}:{{ .Values.mysql.image.tag }}"
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: {{ .Values.mysql.env.rootPassword | quote }}
+        - name: MYSQL_DATABASE
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMap.name }}
+              key: MYSQL_DATABASE
+        - name: MYSQL_USER
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMap.name }}
+              key: MYSQL_USER
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.mysql.env.secretName }}
+              key: MYSQL_PASSWORD
+        ports:
+        - containerPort: {{ .Values.mysql.container.port }}
+        volumeMounts:
+        - name: mysql-storage
+          mountPath: {{ .Values.mysql.persistence.mountPath }}
+      volumes:
+      - name: mysql-storage
+        persistentVolumeClaim:
+          claimName: {{ .Values.mysql.persistence.claimName }}

@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.wordpress.deployment.name }}
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
+  labels:
+    app: {{ .Values.wordpress.appLabel }}
+spec:
+  replicas: {{ .Values.wordpress.deployment.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.wordpress.appLabel }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.wordpress.appLabel }}
+    spec:
+      containers:
+      - name: {{ .Values.wordpress.container.name }}
+        image: "{{ .Values.wordpress.image.repository }}:{{ .Values.wordpress.image.tag }}"
+        ports:
+        - containerPort: {{ .Values.wordpress.container.port }}
+        env:
+        - name: WORDPRESS_DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMap.name }}
+              key: WORDPRESS_DB_HOST
+        - name: WORDPRESS_DB_USER
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMap.name }}
+              key: WORDPRESS_DB_USER
+        - name: WORDPRESS_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secret.name }}
+              key: WORDPRESS_DB_PASSWORD
+        - name: WORDPRESS_DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMap.name }}
+              key: WORDPRESS_DB_NAME
+        volumeMounts:
+        - name: wordpress-storage
+          mountPath: {{ .Values.wordpress.persistence.mountPath }}
+      volumes:
+      - name: wordpress-storage
+        persistentVolumeClaim:
+          claimName: {{ .Values.wordpress.persistence.claimName }}

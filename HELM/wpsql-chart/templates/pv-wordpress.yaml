@@ -1,0 +1,13 @@
+{{- if .Values.wordpress.persistence.createPv }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Values.wordpress.persistence.pvName }}
+spec:
+  capacity:
+    storage: {{ .Values.wordpress.persistence.size }}
+  accessModes:
+    {{- toYaml .Values.wordpress.persistence.accessModes | nindent 4 }}
+  hostPath:
+    path: {{ .Values.wordpress.persistence.hostPath | quote }}
+{{- end }}

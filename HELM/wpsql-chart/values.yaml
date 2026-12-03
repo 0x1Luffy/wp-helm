@@ -1,0 +1,76 @@
+namespace: wordpress
+createNamespace: false
+
+configMap:
+  name: wordpress-config-map
+  data:
+    wordpressDbHost: mysql-ki-service
+    wordpressDbUser: chetan
+    wordpressDbName: testDB
+    mysqlDatabase: testDB
+    mysqlUser: chetan
+
+secret:
+  name: wp-secret
+  data:
+    wordpressDbPassword: 
+    mysqlRootPassword: 
+    mysqlPassword: 
+
+mysql:
+  appLabel: mysql
+  deployment:
+    name: mysql-ki-deployment
+    replicas: 1
+  service:
+    name: mysql-ki-service
+    type: ClusterIP
+    protocol: TCP
+    port: 3306
+  container:
+    name: mysql
+    port: 3306
+  image:
+    repository: mysql
+    tag: latest
+  env:
+    rootPassword: password
+    secretName: wp-secret
+  persistence:
+    createPv: true
+    pvName: mysql-pv
+    claimName: mysql-pvc
+    storageClassName: ""
+    size: 1Gi
+    accessModes:
+      - ReadWriteOnce
+    hostPath: /mnt/mysql
+    mountPath: /var/lib/mysql
+
+wordpress:
+  appLabel: wordpress
+  deployment:
+    name: wordpress-ki-deployment
+    replicas: 2
+  service:
+    name: wordpress-ki-service
+    type: NodePort
+    protocol: TCP
+    port: 80
+    nodePort: 30080
+  container:
+    name: wordpress
+    port: 80
+  image:
+    repository: wordpress
+    tag: latest
+  persistence:
+    createPv: true
+    pvName: wordpress-pv
+    claimName: pvc-wordpress
+    storageClassName: ""
+    size: 1Gi
+    accessModes:
+      - ReadWriteOnce
+    hostPath: /mnt/wordpress
+    mountPath: /var/www/html

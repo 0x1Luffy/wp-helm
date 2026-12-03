@@ -1,0 +1,13 @@
+{{- if .Values.mysql.persistence.createPv }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Values.mysql.persistence.pvName }}
+spec:
+  capacity:
+    storage: {{ .Values.mysql.persistence.size }}
+  accessModes:
+    {{- toYaml .Values.mysql.persistence.accessModes | nindent 4 }}
+  hostPath:
+    path: {{ .Values.mysql.persistence.hostPath | quote }}
+{{- end }}
