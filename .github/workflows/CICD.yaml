@@ -1,0 +1,7 @@
+name: Deploy HELM Chart
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+  
